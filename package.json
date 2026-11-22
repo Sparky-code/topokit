@@ -1,6 +1,6 @@
 {
   "name": "topokit",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Small, dependency-free geodata tools: geometry, photo stops, capture-time zones, polyline, and a polite Nominatim client.",
   "type": "module",
   "license": "MIT",

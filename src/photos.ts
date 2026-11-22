@@ -70,11 +70,11 @@ export interface BuildStopsOptions<P> {
  * whose arrive/depart times span the photos. Points without a position are
  * skipped. Input order is kept, so pass points already in time order.
  */
-export function buildStops<Id, P extends StopPoint<Id>>(
+export function buildStops<P extends StopPoint<unknown>>(
   points: readonly P[],
   { radius = 20, isThrough = () => false }: BuildStopsOptions<P> = {},
-): Stop<Id>[] {
-  const stops: Stop<Id>[] = [];
+): Stop<P['id']>[] {
+  const stops: Stop<P['id']>[] = [];
   let members: Array<P & { lat: number; lon: number }> | null = null;
   const flush = () => {
     if (!members) return;

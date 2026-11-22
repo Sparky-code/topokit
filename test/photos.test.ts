@@ -31,6 +31,13 @@ describe('buildStops', () => {
     expect(stops.map((s) => s.through)).toEqual([false, true, false]);
   });
 
+  it('infers the stop key and id types from the points (checked by tsc)', () => {
+    const stops = buildStops([{ id: 'a', lat: 51.5, lon: -0.12, time: min(0) }]);
+    const key: string = stops[0].key;
+    const ids: string[] = stops[0].pointIds;
+    expect([key, ids]).toEqual(['a', ['a']]);
+  });
+
   it('respects a custom radius', () => {
     const points = [
       { id: 'a', lat: north(0)[0], lon: -0.12, time: min(0) },

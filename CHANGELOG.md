@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1 (2026-11-22)
+
+- `buildStops` now infers the stop `key`/`pointIds` type from the points' `id` (it came out as `unknown` in TypeScript).
+
 ## 0.1.0 (2026-11-22)
 
 First release, extracted from Photo Route and Gridfinit.
