@@ -1,0 +1,55 @@
+{
+  "name": "topokit",
+  "version": "0.1.0",
+  "description": "Small, dependency-free geodata tools: geometry, photo stops, capture-time zones, polyline, and a polite Nominatim client.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Sparky-code",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Sparky-code/topokit.git"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "LICENSE",
+    "README.md"
+  ],
+  "exports": {
+    "./geometry": {
+      "types": "./dist/geometry.d.ts",
+      "default": "./dist/geometry.js"
+    },
+    "./photos": {
+      "types": "./dist/photos.d.ts",
+      "default": "./dist/photos.js"
+    },
+    "./time": {
+      "types": "./dist/time.d.ts",
+      "default": "./dist/time.js"
+    },
+    "./formats": {
+      "types": "./dist/formats.d.ts",
+      "default": "./dist/formats.js"
+    },
+    "./nominatim": {
+      "types": "./dist/nominatim.d.ts",
+      "default": "./dist/nominatim.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "vendor": "npm run build && node scripts/vendor.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.1"
+  }
+}
