@@ -21,7 +21,7 @@
     "exif"
   ],
   "type": "module",
-  "license": "MIT",
+  "license": "Apache-2.0",
   "author": "Sparky-code",
   "homepage": "https://github.com/Sparky-code/topokit#readme",
   "repository": {
@@ -38,6 +38,7 @@
   "files": [
     "dist",
     "LICENSE",
+    "NOTICE",
     "README.md"
   ],
   "exports": {
