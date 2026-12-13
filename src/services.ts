@@ -23,7 +23,7 @@
  * the browser, and `geoConfigFromEnv` reads it from environment variables.
  */
 
-import { createOpenMeteoClient, type ElevationSource } from './elevation.js';
+import { createOpenMeteoClient, createOpenTopoDataClient, type ElevationSource } from './elevation.js';
 import { isRefusal, isUnavailable } from './http.js';
 import { createNominatimClient, type Address, type Place, type SearchOptions } from './nominatim.js';
 import { createPeliasClient } from './pelias.js';
@@ -47,6 +47,14 @@ export interface GeoServicesConfig {
     pelias?: string;
     /** A Nominatim server, used for places when there is no `pelias`. */
     nominatim?: string;
+    /** An Open Topo Data server and the dataset to ask, for heights before anything else. */
+    elevation?: { url: string; dataset: string };
+    /**
+     * Credit for the data your servers use beyond OpenStreetMap's, such as
+     * PROVIDERS['terrain-tiles'].credits when your Valhalla has elevation
+     * tiles, or PROVIDERS.srtm.credits for an SRTM dataset.
+     */
+    credits?: Credit[];
     /** Sent with every request to these servers, such as an Authorization header. */
     headers?: Record<string, string>;
   } | null;
@@ -90,7 +98,7 @@ export interface GeoServices {
     search(query: string, options?: SearchOptions): Promise<Place[]>;
     reverse(lat: number, lon: number): Promise<Address>;
   };
-  /** Height in metres for each point: the routing servers, then Open-Meteo when they have none. */
+  /** Height in metres for each point: your elevation server, then the routing servers, then Open-Meteo, until one has heights. */
   elevation(points: ReadonlyArray<LatLon>): Promise<Array<number | null>>;
   /** Which providers each kind of service may use, in the order they are asked. */
   providers: { routing: ProviderId[]; places: ProviderId[]; elevation: ProviderId[] };
@@ -146,6 +154,9 @@ export function createGeoServices(config: GeoServicesConfig = {}): GeoServices {
     if (allowed('nominatim')) places.push({ provider: 'nominatim', client: createNominatimClient({ ...common, intervalMs: 1100 }) });
   }
 
+  const ownElevation: ElevationSource | null = own?.elevation
+    ? createOpenTopoDataClient({ ...common, headers: own.headers, baseUrl: own.elevation.url, dataset: own.elevation.dataset })
+    : null;
   let openMeteo: ElevationSource | null = null;
   if (config.openMeteo !== false) {
     const paid = typeof config.openMeteo === 'object' ? config.openMeteo : {};
@@ -187,9 +198,19 @@ export function createGeoServices(config: GeoServicesConfig = {}): GeoServices {
     height: (points) => first('height', routing, (c) => c.height(points)),
   };
 
-  const elevationProviders: ProviderId[] = [...routing.map((s) => s.provider), ...(openMeteo ? ['open-meteo' as const] : [])];
+  const elevationProviders: ProviderId[] = [
+    ...(ownElevation ? ['self-hosted' as const] : []),
+    ...routing.map((s) => s.provider),
+    ...(openMeteo ? ['open-meteo' as const] : []),
+  ];
   const everyProvider = new Set<ProviderId>([...routing.map((s) => s.provider), ...places.map((s) => s.provider), ...elevationProviders]);
   const credits = creditsFor(everyProvider);
+  // Your own data's credits, before OpenStreetMap's (which creditsFor puts last).
+  for (const credit of own?.credits ?? []) {
+    if (credits.some((c) => c.text === credit.text)) continue;
+    const osm = credits.findIndex((c) => c.text === '© OpenStreetMap contributors');
+    credits.splice(osm < 0 ? credits.length : osm, 0, credit);
+  }
 
   return {
     routing: routingServices,
@@ -200,6 +221,14 @@ export function createGeoServices(config: GeoServicesConfig = {}): GeoServices {
     async elevation(points) {
       if (!points.length) return [];
       let failure: unknown = null;
+      if (ownElevation) {
+        try {
+          const heights = await ownElevation.height(points);
+          if (heights.some((h) => h != null)) return heights;
+        } catch (err) {
+          failure = err;
+        }
+      }
       if (routing.length) {
         try {
           const heights = await routingServices.height(points);
@@ -231,6 +260,8 @@ export function createGeoServices(config: GeoServicesConfig = {}): GeoServices {
  *   VALHALLA_URL         your own Valhalla server
  *   PELIAS_URL           your own Pelias geocoder (…/v1)
  *   NOMINATIM_URL        your own Nominatim server (when there is no Pelias)
+ *   ELEVATION_URL        your own Open Topo Data server, with
+ *   ELEVATION_DATASET    its dataset (default srtm90m)
  *   STADIA_API_KEY       a Stadia Maps key
  *   STADIA_DOMAIN_AUTH   1 when the site's domain is registered with Stadia
  *   STADIA_PAID_PLAN     1 when the Stadia account is on a paid plan
@@ -246,6 +277,7 @@ export function geoConfigFromEnv(env: Record<string, string | undefined> = (glob
     ...(env.VALHALLA_URL ? { valhalla: env.VALHALLA_URL } : {}),
     ...(env.PELIAS_URL ? { pelias: env.PELIAS_URL } : {}),
     ...(env.NOMINATIM_URL ? { nominatim: env.NOMINATIM_URL } : {}),
+    ...(env.ELEVATION_URL ? { elevation: { url: env.ELEVATION_URL, dataset: env.ELEVATION_DATASET || 'srtm90m' } } : {}),
   };
   const stadia =
     env.STADIA_API_KEY || on('STADIA_DOMAIN_AUTH')

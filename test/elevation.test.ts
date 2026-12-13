@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createOpenMeteoClient, elevationGain, fillElevation, heightAt, samplePath } from '../src/elevation.js';
+import { createOpenMeteoClient, createOpenTopoDataClient, elevationGain, fillElevation, heightAt, samplePath } from '../src/elevation.js';
 import { north } from './helpers.js';
 import { fakeFetch } from './service.js';
 
@@ -48,5 +48,16 @@ describe('createOpenMeteoClient', () => {
     expect(calls[0].url.host).toBe('customer-api.open-meteo.com');
     expect(calls[0].url.searchParams.get('apikey')).toBe('paid');
     expect(calls[0].url.searchParams.has('api_key')).toBe(false);
+  });
+});
+
+describe('createOpenTopoDataClient', () => {
+  it('asks your server in batches, null where it has no data', async () => {
+    const { fn, calls } = fakeFetch(({ url }) => ({
+      json: { status: 'OK', results: url.searchParams.get('locations')!.split('|').map((p) => ({ elevation: p.startsWith('0.') ? null : 500 })) },
+    }));
+    const otd = createOpenTopoDataClient({ fetch: fn, baseUrl: 'https://elevation.example.org/', dataset: 'eudem25m', maxPerRequest: 2 });
+    expect(await otd.height([[0.5, 7], [46, 7], [47, 7]])).toEqual([null, 500, 500]);
+    expect(calls.map((c) => c.url.pathname)).toEqual(['/v1/eudem25m', '/v1/eudem25m']);
   });
 });

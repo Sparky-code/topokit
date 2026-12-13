@@ -57,6 +57,8 @@ export interface Leg {
    * because there is no path: worth asking again later. Never cached.
    */
   retry?: boolean;
+  /** Not asked for this time, being over the `budget`: drawn straight until a later call routes it. Never cached. */
+  pending?: boolean;
 }
 
 /** Somewhere to keep routed sections. A Map will do; so will a table, through async get and set. */
@@ -85,6 +87,12 @@ export interface RouteStopsOptions {
    * around before giving up. Default 200; 0 to skip.
    */
   wideSearchM?: number;
+  /**
+   * Most legs to ask the server for in this call; cached legs do not count.
+   * The rest come back straight with `pending: true`, for a later call (a
+   * background job that runs a little at a time).
+   */
+  budget?: number;
   /** Routed sections, kept between calls. */
   cache?: LegCache;
   /**
@@ -197,10 +205,17 @@ export async function routeStops(router: Router, points: ReadonlyArray<LatLon>, 
   };
 
   const pending: Section[] = [];
+  let budget = options.budget ?? Infinity;
   for (const s of sections) {
     const cached = cache ? await cache.get(sectionKey(s)) : null;
-    if (cached && cached.length === s.last - s.first + 1) cached.forEach((leg, k) => (out[s.first + k] = leg));
-    else pending.push(s);
+    const size = s.last - s.first + 1;
+    if (cached && cached.length === size) cached.forEach((leg, k) => (out[s.first + k] = leg));
+    else if (size <= budget) {
+      pending.push(s);
+      budget -= size;
+    } else {
+      for (let i = s.first; i <= s.last; i++) out[i] = { coords: line(i), straight: true, failed: false, pending: true };
+    }
   }
 
   // Neighbouring sections still to route share a request.

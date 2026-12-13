@@ -115,4 +115,18 @@ describe('routeStops', () => {
     await routeStops(again.router, P.slice(0, 3), { mode: 'walk', cache, cacheKey });
     expect(again.calls).toHaveLength(0);
   });
+
+  it('asks for at most `budget` new legs, leaving the rest pending for later', async () => {
+    const cache = new Map<string, Leg[]>();
+    const first = fakeRouter();
+    const legs = await routeStops(first.router, P, { mode: 'walk', cache, budget: 2 });
+    expect(legs.map((l) => Boolean(l.pending))).toEqual([false, false, true, true, true]);
+    expect(legs[2]).toMatchObject({ straight: true, failed: false, coords: [P[2], P[3]] });
+    expect(cache.size).toBe(2);
+    const second = fakeRouter();
+    const rest = await routeStops(second.router, P, { mode: 'walk', cache, budget: 2 });
+    expect(rest.filter((l) => l.pending)).toHaveLength(1); // two more routed; the cached two are free
+    expect(second.calls).toEqual([expect.any(Array)]);
+    expect(second.calls[0]).toHaveLength(3);
+  });
 });

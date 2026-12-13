@@ -24,6 +24,8 @@ export type ProviderId =
   | 'stadia'
   | 'openfreemap'
   | 'open-meteo'
+  | 'terrain-tiles'
+  | 'srtm'
   | 'self-hosted';
 
 export interface Provider {
@@ -140,6 +142,31 @@ export const PROVIDERS: Readonly<Record<ProviderId, Provider>> = {
     notes:
       'The free API is for non-commercial use only: under 10,000 calls a day, 5,000 an hour and 600 a minute. Commercial use needs a paid plan, served from customer-api.open-meteo.com with an apikey. Elevation is Copernicus GLO-90 data, which must be credited along with Open-Meteo; up to 100 points a request.',
     policy: 'https://open-meteo.com/en/terms',
+    checked: '2026-12',
+  },
+  'terrain-tiles': {
+    id: 'terrain-tiles',
+    name: 'Terrain Tiles (elevation data)',
+    commercial: 'yes',
+    lightUseOnly: false,
+    credits: [
+      { text: '3DEP, GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey', href: 'https://github.com/tilezen/joerd/blob/master/docs/attribution.md' },
+      { text: 'ETOPO1 terrain data U.S. National Oceanic and Atmospheric Administration', href: 'https://github.com/tilezen/joerd/blob/master/docs/attribution.md' },
+    ],
+    notes:
+      'The open elevation tiles on AWS that valhalla_build_elevation downloads for a self-hosted Valhalla (about 1.6 TB for the world). Built from many national sources; these two credits cover the global ones. Regional sources (EU-DEM, Canada, Australia and others) ask for their own line: check the attribution list for the areas you serve.',
+    policy: 'https://github.com/tilezen/joerd/blob/master/docs/attribution.md',
+    checked: '2026-12',
+  },
+  srtm: {
+    id: 'srtm',
+    name: 'SRTM (elevation data)',
+    commercial: 'yes',
+    lightUseOnly: false,
+    credits: [{ text: 'SRTM data courtesy of the U.S. Geological Survey', href: 'https://www.usgs.gov/' }],
+    notes:
+      'NASA/USGS radar elevation, 30 m and 90 m, between 60° N and 56° S. No copyright is claimed in the United States, but copyright is asserted for copies distributed outside it, and the USGS asks for credit on redistribution, resale, presentation or publication.',
+    policy: 'https://github.com/tilezen/joerd/blob/master/docs/attribution.md',
     checked: '2026-12',
   },
   'self-hosted': {

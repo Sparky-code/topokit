@@ -21,7 +21,7 @@ from the ones that do not allow it, and every service says what credit to show.
 | `topokit/formats` | Encoded polylines (precision 5 or 6); GPX writing (`toGpx`) and reading (`parseGpx`: tracks, routes, waypoints) |
 | `topokit/mercator` | Web Mercator: positions to map pixels and back, metres per pixel, the camera that fits a box in a frame |
 | `topokit/georef` | Place a map picture (a screenshot) on Earth from the place names on it, and nudge the placement onto the street network |
-| `topokit/elevation` | Sample a route evenly, fill gaps, add up the climb; an [Open-Meteo](https://open-meteo.com/) elevation client |
+| `topokit/elevation` | Sample a route evenly, fill gaps, add up the climb; clients for [Open Topo Data](https://www.opentopodata.org/) (open source, run your own) and [Open-Meteo](https://open-meteo.com/) |
 
 **Map services**
 
@@ -74,7 +74,18 @@ default 10), narrows down when one stop has no road near it, tries a wider
 search, and only then draws that leg straight with `failed: true`. Give it a
 `cache` (a `Map`, or anything with `get` and `set`, such as a table) and it
 asks only for the legs that changed. On a shared public server, add
-`spacingMs: 1100`.
+`spacingMs: 1100`; to route a little at a time (a background job), give a
+`budget` and the rest come back `pending`.
+
+### Fully open source
+
+Everything can run on open-source servers over open data: Valhalla
+(routing, matching, and elevation from the free Terrain Tiles via
+`valhalla_build_elevation`), Pelias or Nominatim (places), Open Topo Data
+(elevation from SRTM, EU-DEM and others) and your own tile server. Point
+`selfHosted` at them, set `publicServers: false` and `openMeteo: false`, and
+add your data's credit (`credits: PROVIDERS['terrain-tiles'].credits`).
+Open data still asks to be credited; only the usage limits go away.
 
 The setup is plain JSON, so a server can send it to the browser. Read
 [`src/services.ts`](src/services.ts) for every option, and `geoConfigFromEnv`

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { costingFor } from '../src/routing.js';
+import { PROVIDERS } from '../src/providers.js';
 import { createGeoServices, geoConfigFromEnv, type GeoServicesConfig } from '../src/services.js';
 import { encodePolyline } from '../src/formats.js';
 import { fakeFetch, type Call } from './service.js';
@@ -119,12 +120,41 @@ describe('createGeoServices', () => {
   });
 });
 
+describe('self-hosted elevation', () => {
+  it('asks your Open Topo Data server first, and credits your data', async () => {
+    const { fn, where, calls } = servers({
+      'elevation.example.org': (call) => ({ json: { status: 'OK', results: call.url.searchParams.get('locations')!.split('|').map(() => ({ elevation: 1234 })) } }),
+    });
+    const geo = make(
+      {
+        selfHosted: { valhalla: 'https://valhalla.example.org', elevation: { url: 'https://elevation.example.org/', dataset: 'srtm90m' }, credits: PROVIDERS.srtm.credits },
+        publicServers: false,
+        openMeteo: false,
+      },
+      fn,
+    );
+    expect(await geo.elevation(STOPS)).toEqual([1234, 1234]);
+    expect(where()).toEqual(['elevation.example.org/v1/srtm90m']);
+    expect(calls[0].url.searchParams.get('locations')).toBe('46.020000,7.750000|46.030000,7.760000');
+    expect(geo.providers.elevation).toEqual(['self-hosted', 'self-hosted']);
+    expect(geo.credits.map((c) => c.text)).toEqual(['SRTM data courtesy of the U.S. Geological Survey', '© OpenStreetMap contributors']);
+  });
+
+  it('falls through to the routing server when your elevation server has no data there', async () => {
+    const { fn, where } = servers({ 'elevation.example.org': () => ({ json: { status: 'OK', results: [{ elevation: null }, { elevation: null }] } }) });
+    const geo = make({ selfHosted: { valhalla: 'https://valhalla.example.org', elevation: { url: 'https://elevation.example.org', dataset: 'srtm30m' } } }, fn);
+    expect(await geo.elevation(STOPS)).toEqual([1000, 1000]);
+    expect(where()).toEqual(['elevation.example.org/v1/srtm30m', 'valhalla.example.org/height']);
+  });
+});
+
 describe('geoConfigFromEnv', () => {
   it('reads the setup from environment variables', () => {
     expect(
       geoConfigFromEnv({
         GEO_USE: 'commercial',
         VALHALLA_URL: 'https://valhalla.example.org',
+        ELEVATION_URL: 'https://elevation.example.org',
         STADIA_API_KEY: 'k',
         STADIA_PAID_PLAN: '1',
         GEO_PUBLIC_SERVERS: '0',
@@ -132,7 +162,7 @@ describe('geoConfigFromEnv', () => {
       }),
     ).toEqual({
       use: 'commercial',
-      selfHosted: { valhalla: 'https://valhalla.example.org' },
+      selfHosted: { valhalla: 'https://valhalla.example.org', elevation: { url: 'https://elevation.example.org', dataset: 'srtm90m' } },
       stadia: { apiKey: 'k', domain: false, paidPlan: true },
       publicServers: false,
       openMeteo: false,

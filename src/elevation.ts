@@ -1,7 +1,7 @@
 /**
- * Heights along a line: an Open-Meteo client (the fallback when a Valhalla
- * server has no elevation data), and helpers for sampling a route, filling
- * gaps and adding up the climb.
+ * Heights along a line: clients for Open Topo Data (an open-source server you
+ * run yourself) and Open-Meteo (a hosted API), and helpers for sampling a
+ * route, filling gaps and adding up the climb.
  *
  * Open-Meteo's free API is for non-commercial use; with an `apiKey` the
  * client uses the paid (commercial) address instead. Its elevation data is
@@ -65,6 +65,45 @@ export function createOpenMeteoClient(options: OpenMeteoOptions = {}): Elevation
         if (i % step === 0 || i === points.length - 1) k++;
         return sampled[Math.min(k, sampled.length - 1)];
       });
+    },
+  };
+}
+
+export interface OpenTopoDataOptions extends ServiceOptions {
+  /** Your Open Topo Data server, e.g. https://elevation.example.org (no /v1). */
+  baseUrl: string;
+  /** The dataset to ask, as the server names it: srtm90m, srtm30m, eudem25m, mapzen, aster30m… */
+  dataset: string;
+  /** Points per request; the server's max_locations_per_request (default 100). */
+  maxPerRequest?: number;
+}
+
+/**
+ * A client for Open Topo Data (https://www.opentopodata.org/), an
+ * open-source (MIT) elevation server you can run yourself over open data
+ * such as SRTM or EU-DEM. Credit the dataset you load (PROVIDERS.srtm, for
+ * example). Its public instance is limited (1 call a second, 1,000 a day)
+ * and states no terms for commercial use: run your own.
+ */
+export function createOpenTopoDataClient(options: OpenTopoDataOptions): ElevationSource {
+  const baseUrl = options.baseUrl.replace(/\/$/, '');
+  const per = Math.max(1, options.maxPerRequest ?? 100);
+  const http = createHttp(options, 25000);
+  return {
+    async height(points) {
+      const out: Array<number | null> = [];
+      for (let i = 0; i < points.length; i += per) {
+        const chunk = points.slice(i, i + per);
+        const data = await http.get(
+          `${baseUrl}/v1/${encodeURIComponent(options.dataset)}`,
+          { locations: chunk.map(([lat, lon]) => `${lat.toFixed(6)},${lon.toFixed(6)}`).join('|') },
+          'Open Topo Data elevation',
+        );
+        const results = (data as { results?: Array<{ elevation?: unknown }> }).results;
+        if (!Array.isArray(results) || results.length !== chunk.length) throw new Error('Unexpected Open Topo Data response');
+        out.push(...results.map((r) => (typeof r?.elevation === 'number' && Number.isFinite(r.elevation) ? r.elevation : null)));
+      }
+      return out;
     },
   };
 }
