@@ -1,7 +1,7 @@
 {
   "name": "topokit",
-  "version": "0.1.1",
-  "description": "Small, dependency-free geodata tools: geometry, photo stops, capture-time zones, polyline, and a polite Nominatim client.",
+  "version": "0.2.0",
+  "description": "Small, dependency-free geodata tools: geometry, photo stops, capture-time zones, polyline, and clients for map services (Nominatim, Pelias/Stadia geocoding, Valhalla routing).",
   "type": "module",
   "license": "MIT",
   "author": "Sparky-code",
@@ -38,6 +38,14 @@
     "./nominatim": {
       "types": "./dist/nominatim.d.ts",
       "default": "./dist/nominatim.js"
+    },
+    "./pelias": {
+      "types": "./dist/pelias.d.ts",
+      "default": "./dist/pelias.js"
+    },
+    "./valhalla": {
+      "types": "./dist/valhalla.d.ts",
+      "default": "./dist/valhalla.js"
     },
     "./package.json": "./package.json"
   },

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createNominatimClient } from '../src/nominatim.js';
+import { HttpError, createNominatimClient } from '../src/nominatim.js';
 
 /** A fake clock: sleep() advances time instantly and records the waits. */
 function fakeClock() {
@@ -124,7 +124,10 @@ describe('createNominatimClient', () => {
       return new Response(JSON.stringify([LONDON]));
     }) as typeof fetch;
     const client = createNominatimClient({ fetch: fn, now: clock.now, sleep: clock.sleep });
-    await expect(client.search('x')).rejects.toThrow('HTTP 429');
+    const err = await client.search('x').catch((e) => e);
+    expect(err).toBeInstanceOf(HttpError);
+    expect(err.message).toBe('Nominatim search failed (HTTP 429)');
+    expect(err.status).toBe(429);
     await expect(client.search('x')).resolves.toHaveLength(1); // errors are not cached
   });
 
