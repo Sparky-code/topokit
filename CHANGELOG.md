@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.3.0 (unreleased)
+## 0.3.0 (2026-12-13)
 
 The map code the apps share, in one place. Everything new is additive; nothing in 0.2.0 changes behaviour.
 
