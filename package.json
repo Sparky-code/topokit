@@ -1,13 +1,35 @@
 {
   "name": "topokit",
-  "version": "0.2.0",
-  "description": "Small, dependency-free geodata tools: geometry, photo stops, capture-time zones, polyline, and clients for map services (Nominatim, Pelias/Stadia geocoding, Valhalla routing).",
+  "version": "0.3.0",
+  "description": "Small, dependency-free geodata tools: geometry, photo stops, capture times, GPX and polylines, map projection, and clients for map services (routing, place lookup, elevation, base maps) that work with public servers, Stadia Maps or your own, with each provider's licence terms built in.",
+  "keywords": [
+    "geo",
+    "gis",
+    "openstreetmap",
+    "valhalla",
+    "pelias",
+    "nominatim",
+    "stadia",
+    "maplibre",
+    "leaflet",
+    "gpx",
+    "polyline",
+    "mercator",
+    "routing",
+    "geocoding",
+    "elevation",
+    "exif"
+  ],
   "type": "module",
   "license": "MIT",
   "author": "Sparky-code",
+  "homepage": "https://github.com/Sparky-code/topokit#readme",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Sparky-code/topokit.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Sparky-code/topokit/issues"
   },
   "engines": {
     "node": ">=20"
@@ -35,17 +57,45 @@
       "types": "./dist/formats.d.ts",
       "default": "./dist/formats.js"
     },
-    "./nominatim": {
-      "types": "./dist/nominatim.d.ts",
-      "default": "./dist/nominatim.js"
+    "./mercator": {
+      "types": "./dist/mercator.d.ts",
+      "default": "./dist/mercator.js"
+    },
+    "./georef": {
+      "types": "./dist/georef.d.ts",
+      "default": "./dist/georef.js"
+    },
+    "./elevation": {
+      "types": "./dist/elevation.d.ts",
+      "default": "./dist/elevation.js"
+    },
+    "./routing": {
+      "types": "./dist/routing.d.ts",
+      "default": "./dist/routing.js"
+    },
+    "./providers": {
+      "types": "./dist/providers.d.ts",
+      "default": "./dist/providers.js"
+    },
+    "./basemaps": {
+      "types": "./dist/basemaps.d.ts",
+      "default": "./dist/basemaps.js"
+    },
+    "./services": {
+      "types": "./dist/services.d.ts",
+      "default": "./dist/services.js"
+    },
+    "./valhalla": {
+      "types": "./dist/valhalla.d.ts",
+      "default": "./dist/valhalla.js"
     },
     "./pelias": {
       "types": "./dist/pelias.d.ts",
       "default": "./dist/pelias.js"
     },
-    "./valhalla": {
-      "types": "./dist/valhalla.d.ts",
-      "default": "./dist/valhalla.js"
+    "./nominatim": {
+      "types": "./dist/nominatim.d.ts",
+      "default": "./dist/nominatim.js"
     },
     "./package.json": "./package.json"
   },

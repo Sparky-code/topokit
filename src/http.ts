@@ -21,14 +21,33 @@ export class HttpError extends Error {
 export const isRefusal = (err: unknown): boolean =>
   err instanceof HttpError && (err.status === 401 || err.status === 403);
 
+/**
+ * Whether the server could not be reached or could not answer just now:
+ * a network failure, a timeout, a server error (5xx) or "too many requests"
+ * (429, also what Stadia answers when the month's credits are spent). Unlike
+ * a request the server answered as impossible (a route with no path, a bad
+ * parameter), asking another server may help.
+ */
+export function isUnavailable(err: unknown): boolean {
+  if (err instanceof HttpError) return err.status >= 500 || err.status === 429;
+  const name = (err as { name?: unknown } | null)?.name;
+  return name === 'TypeError' || name === 'TimeoutError' || name === 'AbortError';
+}
+
 export interface ServiceOptions {
   /**
    * Identifies your app. Sent as User-Agent outside browsers (browsers do not
    * let a page set it; they send the Referer).
    */
   userAgent?: string;
-  /** Sent as the `api_key` query parameter, as Stadia Maps expects. */
+  /** Sent as a query parameter (`api_key` unless the client says otherwise), as Stadia Maps expects. */
   apiKey?: string | null;
+  /**
+   * Extra request headers, such as `Authorization` for your own server
+   * behind a login. A header other than the simple ones makes a browser ask
+   * a cross-site server's permission first, so that server must allow it (CORS).
+   */
+  headers?: Record<string, string>;
   /** Request timeout in ms. Default 15000. */
   timeoutMs?: number;
   /** Injected for tests or non-standard runtimes. Default: global fetch. */
@@ -44,17 +63,20 @@ export interface Http {
   post(url: string, body: unknown, what: string): Promise<unknown>;
 }
 
-export function createHttp(options: ServiceOptions, defaultTimeoutMs = 15000): Http {
+export function createHttp(options: ServiceOptions, defaultTimeoutMs = 15000, keyParam = 'api_key'): Http {
   const timeoutMs = options.timeoutMs ?? defaultTimeoutMs;
   const doFetch = options.fetch ?? ((...args: Parameters<typeof fetch>) => globalThis.fetch(...args));
-  const identify: Record<string, string> = options.userAgent && !isBrowser() ? { 'User-Agent': options.userAgent } : {};
+  const identify: Record<string, string> = {
+    ...(options.userAgent && !isBrowser() ? { 'User-Agent': options.userAgent } : {}),
+    ...options.headers,
+  };
 
   const urlOf = (base: string, params: Record<string, string> = {}) => {
     const url = new URL(base);
     for (const [name, value] of Object.entries(params)) url.searchParams.set(name, value);
     // As a query parameter, not a header: a header would make a browser ask
     // the server's permission before every cross-site request.
-    if (options.apiKey) url.searchParams.set('api_key', options.apiKey);
+    if (options.apiKey) url.searchParams.set(keyParam, options.apiKey);
     return url;
   };
 
