@@ -14,7 +14,7 @@
 import { decodePolyline6 } from './formats.js';
 import { createHttp, type ServiceOptions } from './http.js';
 
-export { HttpError, isRefusal } from './http.js';
+export { HttpError, isRefusal, isUnavailable } from './http.js';
 
 export type LatLon = [lat: number, lon: number];
 

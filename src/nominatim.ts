@@ -18,12 +18,17 @@ export interface NominatimOptions {
    * browsers (browsers do not let a page set it; they send the Referer).
    */
   userAgent?: string;
-  /** Minimum spacing between requests in ms. Default 1100. */
+  /**
+   * Minimum spacing between requests in ms. Default 1100, as the public
+   * server's policy requires; 0 is fine for your own instance.
+   */
   intervalMs?: number;
   /** Result language (Accept-Language). Default "en". */
   language?: string;
   /** Request timeout in ms. Default 15000. */
   timeoutMs?: number;
+  /** Extra request headers, such as `Authorization` for your own instance behind a login. */
+  headers?: Record<string, string>;
   /** Injected for tests or non-standard runtimes. Default: global fetch. */
   fetch?: typeof fetch;
   /** Injected for tests. Default: Date.now. */
@@ -79,7 +84,7 @@ interface RawPlace {
 
 import { boxExtent, createHttp, createQueue } from './http.js';
 
-export { HttpError, isRefusal } from './http.js';
+export { HttpError, isRefusal, isUnavailable } from './http.js';
 
 /** Bounding box as [west, north, east, south], or null. */
 function bboxOf(d: RawPlace): Place['bbox'] {
@@ -114,7 +119,7 @@ function addressOf(data: RawPlace): Address {
 
 export function createNominatimClient(options: NominatimOptions = {}): NominatimClient {
   const baseUrl = (options.baseUrl || 'https://nominatim.openstreetmap.org').replace(/\/$/, '');
-  const http = createHttp({ userAgent: options.userAgent, timeoutMs: options.timeoutMs, fetch: options.fetch });
+  const http = createHttp({ userAgent: options.userAgent, headers: options.headers, timeoutMs: options.timeoutMs, fetch: options.fetch });
   const enqueue = createQueue(options.intervalMs ?? 1100, options.now, options.sleep);
   const language = options.language ?? 'en';
 

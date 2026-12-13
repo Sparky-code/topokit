@@ -13,7 +13,7 @@
 import { boxExtent, createHttp, createQueue, type ServiceOptions } from './http.js';
 import type { Address, Place, SearchOptions } from './nominatim.js';
 
-export { HttpError, isRefusal } from './http.js';
+export { HttpError, isRefusal, isUnavailable } from './http.js';
 export type { Address, Place, SearchOptions } from './nominatim.js';
 
 export interface PeliasOptions extends ServiceOptions {

@@ -1,6 +1,20 @@
 # Changelog
 
-## 0.2.0 (unreleased)
+## 0.3.0 (unreleased)
+
+The map code the apps share, in one place. Everything new is additive; nothing in 0.2.0 changes behaviour.
+
+- `services`: `createGeoServices` sets up routing, matching, elevation and place lookups from one plain-JSON setup: your own servers, then Stadia Maps, then the public servers. A service a server refuses (401/403) moves on for good; a server that is down or overloaded (network, timeout, 5xx, 429) is skipped for that request. A commercial app (`use: 'commercial'`) is never sent to a provider whose terms forbid it. Returns the combined `credits`/`attribution` and developer `cautions`. `geoConfigFromEnv` reads the setup from environment variables.
+- `basemaps`: OpenStreetMap, OpenFreeMap (Liberty, Bright, Positron) and Stadia (Outdoors, Alidade Smooth, Alidade Smooth Dark) base maps as settings for Leaflet or MapLibre, plus `selfHostedBasemap` (PMTiles or TileJSON) and `maplibreSource`. Refuses a base map the app's licence does not allow.
+- `providers`: each provider's terms (commercial use, light-use servers, credit, policy link, date checked), `checkUse`, and credit helpers.
+- `routing`: travel modes (`costingFor`) and `routeStops`, which routes between stops in batches, narrows down to the stop with no road, tries a wider search, and caches sections (in memory or a database). From Photo Route's `routeLegs` and Gridfinit's `routeMissingLegs`.
+- `mercator`: Web Mercator conversions, metres per pixel, `fitCamera` and `panCamera`.
+- `georef`: placing a map picture from the place names on it (`fitLabels`, `solveTransform`, `refineToPath`), from Photo Route.
+- `elevation`: an Open-Meteo client (free, or a paid plan by key), `samplePath`, `fillElevation`, `elevationGain`, `heightAt`.
+- `formats`: `toGpx` (several segments, any creator and activity type) and `parseGpx` (GPX 1.0 and 1.1 tracks, routes and waypoints; no DOM needed).
+- The clients take `headers` (for your own servers behind a login), and `isUnavailable(err)` joins `isRefusal(err)`. The Nominatim client's interval is documented as 0-able for your own instance.
+
+## 0.2.0 (2026-12-13)
 
 Clients for the map services the apps share, each pointed at a server by its address. Built from Photo Route's Stadia work.
 
