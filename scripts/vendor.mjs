@@ -3,7 +3,7 @@
 //
 //   npm run vendor -- ../route/public/vendor/topokit
 //
-// Writes dist/*, package.json, LICENSE and a VENDORED.md recording the version
+// Writes dist/*, package.json, LICENSE, NOTICE and a VENDORED.md recording the version
 // and commit. The destination must be empty, missing, or a previous topokit
 // vendor copy; anything else is refused so nothing unrelated is overwritten.
 import { execFileSync } from 'node:child_process';
@@ -41,6 +41,7 @@ if (!existsSync(dist)) {
 mkdirSync(dest, { recursive: true });
 cpSync(dist, dest, { recursive: true });
 cpSync(join(root, 'LICENSE'), join(dest, 'LICENSE'));
+cpSync(join(root, 'NOTICE'), join(dest, 'NOTICE'));
 
 const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
 // In the vendored copy the files sit at the top level, not under dist/.

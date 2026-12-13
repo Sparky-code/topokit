@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Licensed under the Apache License 2.0 (was MIT), with a NOTICE file that copies must carry. topokit had not been published, so no version was released under MIT.
+
 ## 0.3.0 (2026-12-13)
 
 The map code the apps share, in one place. Everything new is additive; nothing in 0.2.0 changes behaviour.

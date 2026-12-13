@@ -185,4 +185,11 @@ the best of each merged.
 
 ## License
 
-MIT
+[Apache License 2.0](LICENSE). Use it, change it and sell what you build
+with it, including in closed software. Keep the licence and the
+[NOTICE](NOTICE) file with any copy you pass on, and mark the files you
+change. The licence also gives you any patent rights contributors hold over
+their contributions.
+
+The map data and services topokit talks to have their own terms; see
+[Licences and credit](#licences-and-credit).
