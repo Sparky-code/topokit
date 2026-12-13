@@ -77,7 +77,9 @@ interface RawPlace {
   address?: Record<string, string | undefined>;
 }
 
-const isBrowser = () => typeof (globalThis as { window?: unknown }).window !== 'undefined';
+import { boxExtent, createHttp, createQueue } from './http.js';
+
+export { HttpError, isRefusal } from './http.js';
 
 /** Bounding box as [west, north, east, south], or null. */
 function bboxOf(d: RawPlace): Place['bbox'] {
@@ -89,9 +91,7 @@ function bboxOf(d: RawPlace): Place['bbox'] {
 function extentOf(d: RawPlace): number {
   const [south, north, west, east] = (d.boundingbox || []).map(Number);
   if (![south, north, west, east].every(Number.isFinite)) return 0;
-  const dy = (north - south) * 110540;
-  const dx = (east - west) * 111320 * Math.cos((Number(d.lat) * Math.PI) / 180);
-  return Math.hypot(dx, dy);
+  return boxExtent(Number(d.lat), west, north, east, south);
 }
 
 function addressOf(data: RawPlace): Address {
@@ -114,42 +114,12 @@ function addressOf(data: RawPlace): Address {
 
 export function createNominatimClient(options: NominatimOptions = {}): NominatimClient {
   const baseUrl = (options.baseUrl || 'https://nominatim.openstreetmap.org').replace(/\/$/, '');
-  const intervalMs = options.intervalMs ?? 1100;
+  const http = createHttp({ userAgent: options.userAgent, timeoutMs: options.timeoutMs, fetch: options.fetch });
+  const enqueue = createQueue(options.intervalMs ?? 1100, options.now, options.sleep);
   const language = options.language ?? 'en';
-  const timeoutMs = options.timeoutMs ?? 15000;
-  const doFetch = options.fetch ?? ((...args: Parameters<typeof fetch>) => globalThis.fetch(...args));
-  const now = options.now ?? Date.now;
-  const sleep = options.sleep ?? ((ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms)));
-  const headers: Record<string, string> =
-    options.userAgent && !isBrowser() ? { 'User-Agent': options.userAgent } : {};
 
-  const cache = new Map<string, unknown>();
-  let queue: Promise<unknown> = Promise.resolve();
-  let lastRequest = -Infinity;
-
-  /** Run `task` after every earlier request, at least `intervalMs` after the last one. */
-  function enqueue<T>(key: string, task: () => Promise<T>): Promise<T> {
-    if (cache.has(key)) return Promise.resolve(cache.get(key) as T);
-    const job = queue.then(async () => {
-      if (cache.has(key)) return cache.get(key) as T; // an identical request ahead of us filled it
-      const wait = intervalMs - (now() - lastRequest);
-      if (wait > 0) await sleep(wait);
-      lastRequest = now();
-      const result = await task();
-      cache.set(key, result);
-      return result;
-    });
-    queue = job.catch(() => {});
-    return job;
-  }
-
-  async function get(path: string, params: Record<string, string>): Promise<unknown> {
-    const url = new URL(`${baseUrl}/${path}`);
-    url.search = new URLSearchParams({ format: 'jsonv2', 'accept-language': language, ...params }).toString();
-    const res = await doFetch(url, { headers, signal: AbortSignal.timeout(timeoutMs) });
-    if (!res.ok) throw new Error(`Nominatim ${path} failed (HTTP ${res.status})`);
-    return res.json();
-  }
+  const get = (path: string, params: Record<string, string>) =>
+    http.get(`${baseUrl}/${path}`, { format: 'jsonv2', 'accept-language': language, ...params }, `Nominatim ${path}`);
 
   return {
     search(query, { viewbox = null, limit = 3 } = {}) {
