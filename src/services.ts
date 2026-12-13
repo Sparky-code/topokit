@@ -28,7 +28,7 @@ import { isRefusal, isUnavailable } from './http.js';
 import { createNominatimClient, type Address, type Place, type SearchOptions } from './nominatim.js';
 import { createPeliasClient } from './pelias.js';
 import { checkUse, creditsFor, creditsHtml, type Credit, type ProviderId, type Use } from './providers.js';
-import { STADIA_PATHS, createValhallaClient, type CostingOptions, type LatLon, type Trip, type ValhallaClient, type ValhallaLocation, type ValhallaService } from './valhalla.js';
+import { STADIA_PATHS, createValhallaClient, type CostingOptions, type Position, type Trip, type ValhallaClient, type ValhallaLocation, type ValhallaService } from './valhalla.js';
 
 export { HttpError, isRefusal, isUnavailable } from './http.js';
 export type { Address, Place, SearchOptions } from './nominatim.js';
@@ -89,17 +89,17 @@ export interface GeoServicesConfig {
 
 export interface GeoServices {
   routing: {
-    route(locations: ReadonlyArray<LatLon | ValhallaLocation>, options: CostingOptions): Promise<Trip>;
-    match(points: ReadonlyArray<LatLon>, options: CostingOptions): Promise<Trip>;
+    route(locations: ReadonlyArray<Position | ValhallaLocation>, options: CostingOptions): Promise<Trip>;
+    match(points: ReadonlyArray<Position>, options: CostingOptions): Promise<Trip>;
     /** Heights from the routing servers only; `elevation` adds the fallback. */
-    height(points: ReadonlyArray<LatLon>): Promise<Array<number | null>>;
+    height(points: ReadonlyArray<Position>): Promise<Array<number | null>>;
   };
   places: {
     search(query: string, options?: SearchOptions): Promise<Place[]>;
     reverse(lat: number, lon: number): Promise<Address>;
   };
   /** Height in metres for each point: your elevation server, then the routing servers, then Open-Meteo, until one has heights. */
-  elevation(points: ReadonlyArray<LatLon>): Promise<Array<number | null>>;
+  elevation(points: ReadonlyArray<Position>): Promise<Array<number | null>>;
   /** Which providers each kind of service may use, in the order they are asked. */
   providers: { routing: ProviderId[]; places: ProviderId[]; elevation: ProviderId[] };
   /** Credit for every provider that may answer; `attribution` is the same as HTML. */

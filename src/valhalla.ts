@@ -16,6 +16,9 @@ import { createHttp, type ServiceOptions } from './http.js';
 
 export { HttpError, isRefusal, isUnavailable } from './http.js';
 
+/** A position given to a client: [lat, lon], readonly or not (geometry's LatLon is accepted). */
+export type Position = readonly [lat: number, lon: number];
+/** A position a client returns: a plain [lat, lon] pair. */
 export type LatLon = [lat: number, lon: number];
 
 export type ValhallaService = 'route' | 'match' | 'height';
@@ -76,19 +79,19 @@ export interface Trip {
 
 export interface ValhallaClient {
   /** The route through `locations`, given as [lat, lon] or as Valhalla locations. */
-  route(locations: ReadonlyArray<LatLon | ValhallaLocation>, options: CostingOptions): Promise<Trip>;
+  route(locations: ReadonlyArray<Position | ValhallaLocation>, options: CostingOptions): Promise<Trip>;
   /**
    * Snap a recorded or drawn line onto the network (Valhalla's trace_route).
    * `shape_match` defaults to "map_snap".
    */
-  match(points: ReadonlyArray<LatLon>, options: CostingOptions): Promise<Trip>;
+  match(points: ReadonlyArray<Position>, options: CostingOptions): Promise<Trip>;
   /** Height in metres for each point (null where the server has none). */
-  height(points: ReadonlyArray<LatLon>): Promise<Array<number | null>>;
+  height(points: ReadonlyArray<Position>): Promise<Array<number | null>>;
 }
 
 const isStadia = (base: string) => /(^|\.)stadiamaps\.com$/.test(new URL(base).hostname);
 
-const located = (p: LatLon | ValhallaLocation): ValhallaLocation =>
+const located = (p: Position | ValhallaLocation): ValhallaLocation =>
   Array.isArray(p) ? { lat: p[0], lon: p[1] } : (p as ValhallaLocation);
 
 function tripOf(data: unknown): Trip {

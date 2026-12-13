@@ -10,7 +10,7 @@
  */
 
 import { HttpError, isRefusal, isUnavailable } from './http.js';
-import type { CostingOptions, LatLon, Trip, ValhallaLocation } from './valhalla.js';
+import type { CostingOptions, LatLon, Position, Trip, ValhallaLocation } from './valhalla.js';
 
 export type { CostingOptions } from './valhalla.js';
 
@@ -40,7 +40,7 @@ export const costingFor = (mode: TravelMode): CostingOptions => structuredClone(
 
 /** Anything that routes: a Valhalla client, or the routing of `createGeoServices`. */
 export interface Router {
-  route(locations: ReadonlyArray<LatLon | ValhallaLocation>, options: CostingOptions): Promise<Trip>;
+  route(locations: ReadonlyArray<Position | ValhallaLocation>, options: CostingOptions): Promise<Trip>;
 }
 
 export interface Leg {
@@ -117,7 +117,7 @@ interface Section {
 /** A failure that says the leg cannot be routed, rather than that the server could not answer. */
 const isFinal = (err: unknown) => err instanceof HttpError && err.status >= 400 && err.status < 500 && !isRefusal(err) && !isUnavailable(err);
 
-const keyPoint = ([lat, lon]: LatLon) => `${lat.toFixed(6)},${lon.toFixed(6)}`;
+const keyPoint = ([lat, lon]: Position) => `${lat.toFixed(6)},${lon.toFixed(6)}`;
 const defaultKey = ({ points, through, costing }: { points: LatLon[]; through: boolean[]; costing: CostingOptions }) =>
   `${JSON.stringify(costing)}|${points.map((p, i) => (through[i] ? `~${keyPoint(p)}` : keyPoint(p))).join('|')}`;
 
@@ -126,7 +126,7 @@ const defaultKey = ({ points, through, costing }: { points: LatLon[]; through: b
  * cannot be routed comes back straight with `failed: true`, and with
  * `retry: true` too when the server refused or could not be reached.
  */
-export async function routeStops(router: Router, points: ReadonlyArray<LatLon>, options: RouteStopsOptions): Promise<Leg[]> {
+export async function routeStops(router: Router, points: ReadonlyArray<Position>, options: RouteStopsOptions): Promise<Leg[]> {
   const costing = typeof options.mode === 'string' ? costingFor(options.mode) : options.mode;
   const { straight = [], through = [], cache, rememberFailures = false } = options;
   const maxLegs = Math.max(1, (options.maxStops ?? 10) - 1);
