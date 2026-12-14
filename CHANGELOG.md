@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.1 (2026-12-14)
 
 - Licensed under the Apache License 2.0 (was MIT), with a NOTICE file that copies must carry. topokit had not been published, so no version was released under MIT.
 
