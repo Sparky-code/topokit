@@ -154,7 +154,8 @@ button), not on every keystroke, and share one client (or one
 
 ## Installing
 
-Not yet on npm. Until it is, apps carry a committed,
+npm install topokit
+
 built copy:
 
 ```sh
