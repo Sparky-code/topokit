@@ -154,9 +154,15 @@ button), not on every keystroke, and share one client (or one
 
 ## Installing
 
+```sh
 npm install topokit
+```
 
-built copy:
+Node 20 or later, or any modern browser through a bundler. topokit has no
+dependencies.
+
+Apps that would rather not depend on npm can carry a committed, built copy
+instead:
 
 ```sh
 # in this repo
@@ -175,7 +181,7 @@ npm run typecheck
 npm run build     # dist/ (ESM + .d.ts)
 ```
 
-Releases are git tags (`v0.3.0`). See [CHANGELOG.md](CHANGELOG.md).
+Releases are git tags (`v0.3.2`), published to npm from the tag. See [CHANGELOG.md](CHANGELOG.md).
 
 ## Origins
 

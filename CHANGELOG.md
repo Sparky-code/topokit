@@ -1,8 +1,12 @@
 # Changelog
 
+## 0.3.2 (2026-12-17)
+
+- README: install from npm (`npm install topokit`); vendoring is now the alternative.
+
 ## 0.3.1 (2026-12-14)
 
-- Licensed under the Apache License 2.0 (was MIT), with a NOTICE file that copies must carry. topokit had not been published, so no version was released under MIT.
+- Licensed under the Apache License 2.0 (was MIT), with a NOTICE file that copies must carry. Earlier versions (up to 0.3.0) remain under MIT. First version on npm.
 
 ## 0.3.0 (2026-12-13)
 

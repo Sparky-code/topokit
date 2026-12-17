@@ -1,6 +1,6 @@
 {
   "name": "topokit",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "Small, dependency-free geodata tools: geometry, photo stops, capture times, GPX and polylines, map projection, and clients for map services (routing, place lookup, elevation, base maps) that work with public servers, Stadia Maps or your own, with each provider's licence terms built in.",
   "keywords": [
     "geo",
